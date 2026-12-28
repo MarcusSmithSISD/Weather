@@ -1,0 +1,875 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheldon ISD Weather Dashboard</title>
+
+<style>
+:root {
+  --navy: #07172f;
+  --blue: #123e78;
+  --royal: #1455a0;
+  --gold: #f5c542;
+  --white: #ffffff;
+  --muted: #b9c9df;
+  --panel: rgba(16, 42, 77, 0.96);
+  --border: rgba(255,255,255,0.15);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body { overflow-x: hidden; }
+
+.dashboard {
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 80% 10%, #174b85 0%, transparent 35%),
+    linear-gradient(135deg, #06152c, #0b2c55 60%, #07172f);
+}
+
+.header {
+  min-height: 105px;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  border-bottom: 3px solid var(--gold);
+  padding: 0 10px 15px;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.school-logo {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  display: block;
+}
+}
+
+.brand h1 {
+  font-size: 30px;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.brand p {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 5px 0 0;
+}
+
+.header-center { text-align: center; }
+
+.header-center h2 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 3px;
+}
+
+.header-center p {
+  color: var(--muted);
+  margin: 7px 0 0;
+  font-size: 16px;
+}
+
+.header-right {
+  text-align: right;
+  font-weight: bold;
+  color: var(--gold);
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+
+.header-right span {
+  display: block;
+  color: var(--white);
+  font-size: 12px;
+  margin-top: 7px;
+  letter-spacing: 1px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.panel-heading {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  background: rgba(20,85,160,0.5);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: 1.5px;
+}
+
+.panel-heading span {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 36% 64%;
+  gap: 18px;
+  min-height: 390px;
+}
+
+.current-content { padding: 22px; }
+
+.location {
+  color: var(--muted);
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.temperature {
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.condition {
+  color: var(--gold);
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 8px;
+  text-transform: capitalize;
+}
+
+.weather-icon {
+  font-size: 42px;
+  margin-top: 8px;
+}
+
+.high-low {
+  color: var(--muted);
+  font-size: 17px;
+  margin-top: 12px;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.detail-box {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.detail-box small {
+  color: var(--muted);
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.detail-box strong { font-size: 20px; }
+
+.updated {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 14px;
+}
+
+.rain-content { padding: 18px; }
+
+.rain-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 15px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin-bottom: 14px;
+}
+
+.rain-summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.rain-summary strong {
+  font-size: 26px;
+  color: var(--gold);
+}
+
+.rain-summary .rain-symbol { font-size: 38px; }
+
+.rain-hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.rain-hour {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  padding: 13px 4px;
+}
+
+.rain-hour .time {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rain-hour .icon {
+  font-size: 25px;
+  margin: 10px 0;
+}
+
+.rain-hour .chance {
+  font-size: 23px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.rain-hour .temp {
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.rain-hour .wind {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.rain-explanation {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 14px;
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  min-height: 270px;
+}
+
+.hourly-content {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 18px 12px;
+}
+
+.hour-item {
+  text-align: center;
+  padding: 13px 5px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.hour-item .time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hour-item .icon {
+  font-size: 27px;
+  margin: 10px 0;
+}
+
+.hour-item .temp {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.hour-item .chance {
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.hour-item .description {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 7px;
+  text-transform: capitalize;
+}
+
+.forecast-content { padding: 10px 16px; }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 0.9fr 40px 1fr 65px 65px;
+  align-items: center;
+  padding: 10px 5px;
+  border-bottom: 1px solid var(--border);
+  gap: 6px;
+}
+
+.day-row:last-child { border-bottom: none; }
+
+.day-name { font-size: 14px; font-weight: bold; }
+
+.day-icon { font-size: 24px; text-align: center; }
+
+.day-condition {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.day-rain {
+  text-align: center;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.day-temps {
+  text-align: right;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.day-temps span {
+  color: var(--muted);
+  margin-left: 5px;
+}
+
+.alert-panel {
+  margin-top: 18px;
+  min-height: 80px;
+}
+
+.alert-content {
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.alert-item {
+  border-left: 5px solid var(--gold);
+  background: rgba(245,197,66,0.1);
+  padding: 10px 13px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+.alert-item strong {
+  color: var(--gold);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer strong {
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+@media (max-width: 1000px) {
+  .dashboard { padding: 10px; }
+
+  .header {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .brand { justify-content: center; }
+  .header-right { text-align: center; }
+
+  .main-grid, .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rain-hours, .hourly-content {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="dashboard">
+
+<header class="header">
+  <div class="brand">
+    <img src="sheldon-logo.webp" alt="Sheldon ISD Logo" class="school-logo">
+    <div>
+      <h1>SHELDON ISD</h1>
+      <p>WEATHER CENTER</p>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <h2>LIVE WEATHER DASHBOARD</h2>
+    <p>Sheldon ISD • Houston, Texas • ZIP 77044</p>
+  </div>
+
+  <div class="header-right">
+    STAY INFORMED
+    <span>STAY SAFE</span>
+  </div>
+</header>
+
+<main>
+
+<section class="main-grid">
+
+  <div class="panel">
+    <div class="panel-heading">
+      <h3>CURRENT CONDITIONS</h3>
+      <span>LIVE WEATHER</span>
+    </div>
+
+    <div class="current-content">
+      <div class="location">Sheldon ISD • Houston, Texas</div>
+
+      <div class="temperature" id="temperature">--°</div>
+      <div class="condition" id="condition">Loading weather...</div>
+      <div class="weather-icon" id="currentIcon">🌤️</div>
+
+      <div class="high-low" id="highLow">High --° / Low --°</div>
+
+      <div class="weather-details">
+        <div class="detail-box">
+          <small>Wind</small>
+          <strong id="wind">--</strong>
+        </div>
+
+        <div class="detail-box">
+          <small>Humidity</small>
+          <strong id="humidity">--</strong>
+        </div>
+
+        <div class="detail-box">
+          <small>Feels Like</small>
+          <strong id="feelsLike">--</strong>
+        </div>
+
+        <div class="detail-box">
+          <small>Visibility</small>
+          <strong id="visibility">--</strong>
+        </div>
+      </div>
+
+      <div class="updated" id="weatherUpdated">
+        Weather data loading...
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <h3>RAIN & PRECIPITATION OUTLOOK</h3>
+      <span>NEXT 6 HOURS</span>
+    </div>
+
+    <div class="rain-content">
+      <div class="rain-summary">
+        <div>
+          <small>HIGHEST RAIN CHANCE IN NEXT 6 HOURS</small>
+          <strong id="rainSummary">--%</strong>
+        </div>
+        <div class="rain-symbol">🌧️</div>
+      </div>
+
+      <div class="rain-hours" id="rainHours">
+        <div>Loading precipitation forecast...</div>
+      </div>
+
+      <div class="rain-explanation">
+        Percentages indicate the forecast probability of precipitation
+        during each hourly period.
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="bottom-grid">
+
+  <div class="panel">
+    <div class="panel-heading">
+      <h3>HOURLY FORECAST</h3>
+      <span>NEXT 6 HOURS</span>
+    </div>
+
+    <div class="hourly-content" id="hourly">
+      Loading hourly forecast...
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <h3>5-DAY FORECAST</h3>
+      <span>UPCOMING WEATHER</span>
+    </div>
+
+    <div class="forecast-content" id="forecast">
+      Loading forecast...
+    </div>
+  </div>
+
+</section>
+
+<section class="panel alert-panel">
+  <div class="panel-heading">
+    <h3>WEATHER ALERTS</h3>
+    <span>NATIONAL WEATHER SERVICE</span>
+  </div>
+
+  <div class="alert-content" id="alerts">
+    Checking for active weather alerts...
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <span>Weather information provided by the National Weather Service</span>
+  <strong>SHELDON ISD TRANSPORTATION</strong>
+  <span id="clock">--:--</span>
+</footer>
+
+</div>
+
+<script>
+const LAT = 29.86;
+const LON = -95.19;
+
+const $ = id => document.getElementById(id);
+
+async function getJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      "Accept": "application/geo+json, application/json"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error("Request failed: " + response.status);
+  }
+
+  return response.json();
+}
+
+function fahrenheit(celsius) {
+  if (celsius === null || celsius === undefined) return "--";
+  return Math.round((celsius * 9 / 5) + 32) + "°";
+}
+
+function windSpeed(value) {
+  if (!value || value.value === null) return "--";
+  return Math.round(value.value * 0.621371) + " mph";
+}
+
+function forecastWind(value) {
+  if (!value) return "--";
+  return value;
+}
+
+function weatherIcon(text) {
+  const value = (text || "").toLowerCase();
+
+  if (value.includes("thunder")) return "⛈️";
+  if (value.includes("snow")) return "❄️";
+  if (value.includes("rain") || value.includes("shower")) return "🌧️";
+  if (value.includes("fog")) return "🌫️";
+  if (value.includes("cloud")) return "☁️";
+  if (value.includes("clear") || value.includes("sunny")) return "☀️";
+
+  return "🌤️";
+}
+
+function shortTime(value) {
+  return new Date(value).toLocaleTimeString([], {
+    hour: "numeric"
+  });
+}
+
+function rainChance(period) {
+  const value = period.probabilityOfPrecipitation?.value;
+  return value === null || value === undefined ? 0 : value;
+}
+
+async function loadWeather() {
+  try {
+    const point = await getJson(
+      `https://api.weather.gov/points/${LAT},${LON}`
+    );
+
+    const properties = point.properties;
+
+    const [forecast, hourly, stations, alerts] = await Promise.all([
+      getJson(properties.forecast),
+      getJson(properties.forecastHourly),
+      getJson(properties.observationStations),
+      getJson(
+        `https://api.weather.gov/alerts/active?point=${LAT},${LON}`
+      )
+    ]);
+
+    const station = stations.features?.[0];
+    let observation = null;
+
+    if (station) {
+      const stationId = station.properties.stationIdentifier;
+
+      const observationData = await getJson(
+        `https://api.weather.gov/stations/${stationId}/observations/latest`
+      );
+
+      observation = observationData.properties;
+    }
+
+    if (observation) {
+      const temp = observation.temperature?.value;
+
+      const feels =
+        observation.heatIndex?.value ??
+        observation.windChill?.value ??
+        temp;
+
+      $("temperature").textContent = fahrenheit(temp);
+
+      $("condition").textContent =
+        observation.textDescription || "Current conditions";
+
+      $("currentIcon").textContent =
+        weatherIcon(observation.textDescription);
+
+      $("wind").textContent =
+        windSpeed(observation.windSpeed);
+
+      $("humidity").textContent =
+        observation.relativeHumidity?.value !== null &&
+        observation.relativeHumidity?.value !== undefined
+          ? Math.round(observation.relativeHumidity.value) + "%"
+          : "--";
+
+      $("feelsLike").textContent = fahrenheit(feels);
+
+      $("visibility").textContent =
+        observation.visibility?.value !== null &&
+        observation.visibility?.value !== undefined
+          ? (observation.visibility.value / 1609.34).toFixed(1) + " mi"
+          : "--";
+
+      $("weatherUpdated").textContent =
+        "Observation updated: " +
+        new Date(observation.timestamp).toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit"
+        });
+    }
+
+    const periods = forecast.properties.periods || [];
+    const hourlyPeriods = hourly.properties.periods || [];
+
+    if (periods.length) {
+      const today = new Date().toLocaleDateString();
+
+      const todayPeriods = periods.filter(p =>
+        new Date(p.startTime).toLocaleDateString() === today
+      );
+
+      const highs = todayPeriods
+        .filter(p => p.isDaytime)
+        .map(p => p.temperature);
+
+      const lows = todayPeriods
+        .filter(p => !p.isDaytime)
+        .map(p => p.temperature);
+
+      const high = highs.length ? Math.max(...highs) : "--";
+      const low = lows.length ? Math.min(...lows) : "--";
+
+      $("highLow").textContent =
+        `High ${high}° / Low ${low}°`;
+    }
+
+    displayRain(hourlyPeriods);
+    displayHourly(hourlyPeriods);
+    displayForecast(periods);
+    displayAlerts(alerts.features || []);
+
+  } catch (error) {
+    console.error("Weather loading error:", error);
+    $("condition").textContent = "Weather temporarily unavailable";
+    $("weatherUpdated").textContent =
+      "Unable to retrieve current weather data.";
+  }
+}
+
+function displayRain(periods) {
+  const container = $("rainHours");
+  container.innerHTML = "";
+
+  const nextHours = periods.slice(0, 6);
+
+  if (!nextHours.length) {
+    container.textContent = "Precipitation forecast unavailable.";
+    $("rainSummary").textContent = "--%";
+    return;
+  }
+
+  const chances = nextHours.map(rainChance);
+  $("rainSummary").textContent =
+    Math.max(...chances) + "%";
+
+  nextHours.forEach(period => {
+    const chance = rainChance(period);
+
+    const item = document.createElement("div");
+    item.className = "rain-hour";
+
+    item.innerHTML = `
+      <div class="time">${shortTime(period.startTime)}</div>
+      <div class="icon">${weatherIcon(period.shortForecast)}</div>
+      <div class="chance">${chance}%</div>
+      <div class="temp">${period.temperature}°</div>
+      <div class="wind">${forecastWind(period.windSpeed)}</div>
+    `;
+
+    container.appendChild(item);
+  });
+}
+
+function displayHourly(periods) {
+  const container = $("hourly");
+  container.innerHTML = "";
+
+  periods.slice(0, 6).forEach(period => {
+    const item = document.createElement("div");
+    item.className = "hour-item";
+
+    item.innerHTML = `
+      <div class="time">${shortTime(period.startTime)}</div>
+      <div class="icon">${weatherIcon(period.shortForecast)}</div>
+      <div class="temp">${period.temperature}°</div>
+      <div class="chance">${rainChance(period)}% rain</div>
+      <div class="description">${period.shortForecast}</div>
+    `;
+
+    container.appendChild(item);
+  });
+}
+
+function displayForecast(periods) {
+  const container = $("forecast");
+  container.innerHTML = "";
+
+  const daytime = periods.filter(p => p.isDaytime).slice(0, 5);
+
+  daytime.forEach(period => {
+    const item = document.createElement("div");
+    item.className = "day-row";
+
+    item.innerHTML = `
+      <div class="day-name">${period.name}</div>
+      <div class="day-icon">${weatherIcon(period.shortForecast)}</div>
+      <div class="day-condition">${period.shortForecast}</div>
+      <div class="day-rain">${rainChance(period)}% rain</div>
+      <div class="day-temps">${period.temperature}°</div>
+    `;
+
+    container.appendChild(item);
+  });
+}
+
+function displayAlerts(features) {
+  const container = $("alerts");
+  container.innerHTML = "";
+
+  if (!features.length) {
+    container.textContent =
+      "No active weather alerts for this area.";
+    return;
+  }
+
+  features.slice(0, 4).forEach(feature => {
+    const properties = feature.properties;
+    const item = document.createElement("div");
+    item.className = "alert-item";
+
+    const title = document.createElement("strong");
+    title.textContent = properties.event || "Weather Alert";
+
+    const description = document.createElement("div");
+    description.textContent =
+      properties.headline || properties.description || "";
+
+    item.appendChild(title);
+    item.appendChild(description);
+    container.appendChild(item);
+  });
+}
+
+function updateClock() {
+  $("clock").textContent = new Date().toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+}
+
+loadWeather();
+updateClock();
+
+setInterval(loadWeather, 10 * 60 * 1000);
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
