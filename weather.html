@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheldon ISD Weather Dashboard</title>
+<style>
+:root {
+  --navy:#071629; --panel:#102640; --panel2:#163553;
+  --line:#294968; --white:#f5f9ff; --muted:#b9cce0;
+  --blue:#54b8ff; --gold:#ffc857; --red:#ff6262;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--navy);color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+body{padding:22px}
+.dashboard{height:100%;display:grid;grid-template-rows:90px 1fr 235px 58px;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 26px;
+  background:linear-gradient(110deg,#102b49,#17436a);border:1px solid var(--line);border-radius:14px}
+h1{font-size:34px;letter-spacing:1.4px;margin:0}
+.sub{color:var(--muted);font-size:17px;margin-top:6px}
+.live{font-size:16px;font-weight:bold;color:#9df0bd;letter-spacing:1px}
+.top{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:0}
+.current{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+.kicker{font-size:17px;color:var(--muted);font-weight:bold;letter-spacing:1.2px}
+.temp{font-size:104px;font-weight:700;line-height:1;margin:12px 0}
+.condition{font-size:26px;color:var(--muted)}
+.weather-icon{font-size:88px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:var(--panel2);border-radius:10px;padding:16px}
+.metric .label{font-size:15px;color:var(--muted)}
+.metric .value{font-size:29px;font-weight:bold;margin-top:7px}
+.section-title{font-size:20px;font-weight:bold;letter-spacing:1px;margin:0 0 15px}
+.hourly{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;height:calc(100% - 40px)}
+.hour{background:var(--panel2);border-radius:10px;padding:14px 8px;text-align:center;display:flex;
+  flex-direction:column;justify-content:space-around}
+.hour .time{font-size:16px;color:var(--muted)}
+.hour .symbol{font-size:32px}
+.hour .degrees{font-size:27px;font-weight:bold}
+.hour .rain{font-size:15px;color:#9ed7ff}
+.bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;min-height:0}
+.forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:calc(100% - 38px)}
+.day{background:var(--panel2);border-radius:9px;text-align:center;padding:10px 5px;display:flex;
+  flex-direction:column;justify-content:space-around}
+.day .name{font-size:16px;color:var(--muted)}
+.day .symbol{font-size:30px}
+.day .range{font-size:21px;font-weight:bold}
+.day .desc{font-size:13px;color:var(--muted)}
+.alerts{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.alert-item{background:#3c2630;border-left:6px solid var(--red);padding:12px 14px;border-radius:8px}
+.alert-item strong{font-size:17px}
+.alert-item span{display:block;font-size:14px;color:#ffdce0;margin-top:4px}
+.no-alert{background:#153c35;border-left:6px solid #66d6a3;padding:18px;border-radius:8px;
+  font-size:22px;color:#c8ffe4}
+footer{display:flex;align-items:center;justify-content:space-between;background:#0d2035;
+  border:1px solid var(--line);border-radius:10px;padding:0 20px;color:var(--muted);font-size:15px}
+#status{color:#9df0bd}
+@media(max-width:1100px){
+ body{padding:10px}.dashboard{grid-template-rows:70px 1fr 190px 45px;gap:8px}
+ h1{font-size:22px}.sub{font-size:12px}.card{padding:12px}.temp{font-size:64px}
+ .condition{font-size:17px}.weather-icon{font-size:54px}.metric .value{font-size:20px}
+ .metric .label,.hour .time,.day .name{font-size:12px}.hour .degrees{font-size:19px}
+ .section-title{font-size:15px}.day .range{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+<header>
+  <div><h1>SHELDON ISD WEATHER</h1><div class="sub">C.E. King Area • Houston, Texas 77044</div></div>
+  <div class="live">● LIVE WEATHER</div>
+</header>
+
+<div class="top">
+  <section class="card current">
+    <div>
+      <div class="kicker">CURRENT CONDITIONS</div>
+      <div class="temp" id="temp">--°</div>
+      <div class="condition" id="condition">Loading local weather…</div>
+      <div class="sub" id="updated">Waiting for observation</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="label">FEELS LIKE</div><div class="value" id="feels">--°</div></div>
+      <div class="metric"><div class="label">WIND</div><div class="value" id="wind">--</div></div>
+      <div class="metric"><div class="label">HUMIDITY</div><div class="value" id="humidity">--%</div></div>
+      <div class="metric"><div class="label">TODAY HIGH / LOW</div><div class="value" id="highlow">--° / --°</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">HOURLY FORECAST</h2>
+    <div class="hourly" id="hourly">
+      <div class="hour"><div class="time">Loading</div><div class="symbol">🌤️</div><div class="degrees">--°</div><div class="rain">--% rain</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="bottom">
+  <section class="card">
+    <h2 class="section-title">5-DAY FORECAST</h2>
+    <div class="forecast" id="forecast">
+      <div class="day"><div class="name">Loading</div><div class="symbol">🌤️</div><div class="range">--° / --°</div><div class="desc">Forecast</div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">ACTIVE WEATHER ALERTS • HARRIS COUNTY AREA</h2>
+    <div class="alerts" id="alerts"><div class="no-alert">Checking active National Weather Service alerts…</div></div>
+  </section>
+</div>
+
+<footer>
+  <span>DATA: NATIONAL WEATHER SERVICE</span>
+  <span id="status">Connecting to weather service…</span>
+  <span id="clock">--:--</span>
+</footer>
+</div>
+
+<script>
+const LAT = 29.86;
+const LON = -95.19;
+const API = "https://api.weather.gov";
+const headers = {"Accept":"application/geo+json, application/ld+json"};
+const $ = id => document.getElementById(id);
+
+function tempF(v){ return v == null ? "--°" : Math.round(v) + "°"; }
+function cToF(v){ return v == null ? null : (v * 9/5) + 32; }
+function iconFor(text=""){
+  const s=text.toLowerCase();
+  if(s.includes("thunder")) return "⛈️";
+  if(s.includes("snow") || s.includes("sleet")) return "🌨️";
+  if(s.includes("rain") || s.includes("shower")) return "🌧️";
+  if(s.includes("fog")) return "🌫️";
+  if(s.includes("cloud")) return s.includes("mostly") || s.includes("partly") ? "⛅" : "☁️";
+  if(s.includes("clear") || s.includes("sun")) return "☀️";
+  return "🌤️";
+}
+function timeLabel(iso){
+  return new Date(iso).toLocaleTimeString("en-US",{hour:"numeric"});
+}
+function dayLabel(iso){
+  return new Date(iso).toLocaleDateString("en-US",{weekday:"short"});
+}
+async function getJson(url){
+  const r=await fetch(url,{headers});
+  if(!r.ok) throw new Error("Weather service returned "+r.status);
+  return r.json();
+}
+async function loadWeather(){
+  try{
+    const point=await getJson(`${API}/points/${LAT},${LON}`);
+    const p=point.properties;
+    const [hourly,periods,stations]=await Promise.all([
+      getJson(p.forecastHourly),
+      getJson(p.forecast),
+      getJson(p.observationStations)
+    ]);
+    const stationUrl=stations.features?.[0]?.id;
+    let obs=null;
+    if(stationUrl){
+      try{obs=(await getJson(stationUrl+"/observations/latest")).properties;}catch(e){}
+    }
+    if(obs){
+      const t=cToF(obs.temperature?.value);
+      $("temp").textContent=tempF(t);
+      $("condition").textContent=obs.textDescription || "Current conditions";
+      $("feels").textContent=tempF(cToF(obs.heatIndex?.value ?? obs.windChill?.value ?? obs.temperature?.value));
+      $("wind").textContent=obs.windSpeed?.value == null ? "--" : Math.round(obs.windSpeed.value*0.621371)+" mph";
+      $("humidity").textContent=obs.relativeHumidity?.value == null ? "--%" : Math.round(obs.relativeHumidity.value)+"%";
+      $("updated").textContent="Observed "+new Date(obs.timestamp).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+    } else {
+      $("condition").textContent="Observation temporarily unavailable";
+    }
+
+    const hp=hourly.properties.periods.slice(0,6);
+    $("hourly").innerHTML=hp.map(x=>`<div class="hour">
+      <div class="time">${timeLabel(x.startTime)}</div>
+      <div class="symbol">${iconFor(x.shortForecast)}</div>
+      <div class="degrees">${x.temperature}°</div>
+      <div class="rain">${x.probabilityOfPrecipitation?.value ?? 0}% rain</div>
+    </div>`).join("");
+
+    const daily=periods.properties.periods.filter(x=>x.isDaytime).slice(0,5);
+    $("forecast").innerHTML=daily.map((x,i)=>{
+      const night=periods.properties.periods.find(n=>!n.isDaytime && new Date(n.startTime)>new Date(x.startTime));
+      return `<div class="day">
+        <div class="name">${i===0?"TODAY":dayLabel(x.startTime).toUpperCase()}</div>
+        <div class="symbol">${iconFor(x.shortForecast)}</div>
+        <div class="range">${x.temperature}° / ${night?night.temperature:"--"}°</div>
+        <div class="desc">${x.shortForecast}</div>
+      </div>`;
+    }).join("");
+
+    const temps=periods.properties.periods.slice(0,2).map(x=>x.temperature);
+    if(temps.length) $("highlow").textContent=Math.max(...temps)+"° / "+Math.min(...temps)+"°";
+    $("status").textContent="Weather updated "+new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  }catch(e){
+    $("status").textContent="Weather feed unavailable — retrying";
+    $("condition").textContent="Weather data temporarily unavailable";
+    console.error(e);
+  }
+}
+async function loadAlerts(){
+  try{
+    const data=await getJson(`${API}/alerts/active?point=${LAT},${LON}`);
+    const features=data.features||[];
+    if(!features.length){
+      $("alerts").innerHTML='<div class="no-alert">✓ No active National Weather Service alerts for this location.</div>';
+      return;
+    }
+    $("alerts").innerHTML=features.slice(0,3).map(f=>{
+      const p=f.properties;
+      return `<div class="alert-item"><strong>${p.event||"Weather alert"}</strong>
+      <span>${p.headline||p.description?.slice(0,180)||"See National Weather Service for details."}</span></div>`;
+    }).join("");
+  }catch(e){
+    $("alerts").innerHTML='<div class="alert-item"><strong>Alert feed unavailable</strong><span>Check weather.gov for current watches and warnings.</span></div>';
+  }
+}
+function tick(){ $("clock").textContent=new Date().toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+loadWeather(); loadAlerts(); tick();
+setInterval(loadWeather,10*60*1000);
+setInterval(loadAlerts,2*60*1000);
+setInterval(tick,1000);
+</script>
+</body>
+</html>
